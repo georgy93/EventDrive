@@ -3,6 +3,7 @@
 using Abstract;
 using DTOs;
 using StackExchange.Redis;
+using System.Linq;
 
 internal class RedisService : IEventStreamService
 {
@@ -17,15 +18,21 @@ internal class RedisService : IEventStreamService
 
     public async Task WriteToStreamAsync(IEnumerable<MyDto> items, CancellationToken cancellationToken)
     {
-        var redisDb = _connectionMultiplexer.GetDatabase();
+        var database = _connectionMultiplexer.GetDatabase();
 
-        foreach (var item in items)
-        {
-            await StreamDataAsync(redisDb, item);
-        }
+        // XADD adds a single entry, so all of them are sent together in one MULTI/EXEC: one round trip for the whole
+        // list, and Redis runs them in list order with no entries from other clients in between.
+        var transaction = database.CreateTransaction();
+
+        // These only complete after EXEC, so they must not be awaited before ExecuteAsync is called.
+        var writes = items.Select(item => StreamDataAsync(transaction, item)).ToArray();
+        var execution = transaction.ExecuteAsync();
+
+        // The writes are awaited too, because an XADD that fails inside EXEC is only reported on its own task.
+        await Task.WhenAll([execution, .. writes]);
     }
 
-    private static async Task StreamDataAsync(IDatabase redisDb, MyDto item)
+    private static Task<RedisValue> StreamDataAsync(IDatabaseAsync redisDb, MyDto item)
     {
         var nameValuePair = new NameValueEntry[]
         {
@@ -33,6 +40,6 @@ internal class RedisService : IEventStreamService
             new("name", item.Name)
         };
 
-        await redisDb.StreamAddAsync(StreamKey, nameValuePair);
+        return redisDb.StreamAddAsync(StreamKey, nameValuePair);
     }
 }
