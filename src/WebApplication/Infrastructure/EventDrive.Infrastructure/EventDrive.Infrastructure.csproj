@@ -10,7 +10,7 @@
 
 	<ItemGroup>
 	  <PackageReference Include="AspNetCore.HealthChecks.Redis" Version="9.0.0" />
-	  <PackageReference Include="StackExchange.Redis" Version="3.5.0" />
+	  <PackageReference Include="StackExchange.Redis" Version="3.6.0" />
 	</ItemGroup>
 
 	<ItemGroup>

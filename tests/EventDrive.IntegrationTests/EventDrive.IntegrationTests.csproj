@@ -14,8 +14,8 @@
 		<PackageReference Include="Microsoft.Extensions.Configuration.UserSecrets" Version="11.0.1" />
 		<PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
 		<PackageReference Include="Npgsql" Version="11.0.0" />
-		<PackageReference Include="Refit" Version="18.1.0" />
-		<PackageReference Include="Refit.HttpClientFactory" Version="18.1.0" />
+		<PackageReference Include="Refit" Version="18.2.1" />
+		<PackageReference Include="Refit.HttpClientFactory" Version="18.2.1" />
 		<PackageReference Include="Reqnroll" Version="3.3.4" />
 		<PackageReference Include="Reqnroll.Microsoft.Extensions.DependencyInjection" Version="3.3.4" />
 		<PackageReference Include="Reqnroll.xunit.v3" Version="3.3.4" />
