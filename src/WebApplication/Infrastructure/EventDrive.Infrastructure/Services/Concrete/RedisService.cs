@@ -26,10 +26,11 @@ internal class RedisService : IEventStreamService
 
         // These only complete after EXEC, so they must not be awaited before ExecuteAsync is called.
         var writes = items.Select(item => StreamDataAsync(transaction, item)).ToArray();
-        var execution = transaction.ExecuteAsync();
+
+        var execution = await transaction.ExecuteAsync();
 
         // The writes are awaited too, because an XADD that fails inside EXEC is only reported on its own task.
-        await Task.WhenAll([execution, .. writes]);
+        await Task.WhenAll(writes);
     }
 
     private static Task<RedisValue> StreamDataAsync(IDatabaseAsync redisDb, MyDto item)
