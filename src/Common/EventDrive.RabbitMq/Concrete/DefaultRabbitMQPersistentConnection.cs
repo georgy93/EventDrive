@@ -44,11 +44,11 @@ internal class DefaultRabbitMQPersistentConnection : IRabbitMQPersistentConnecti
 
         await _semaphore.WaitAsync(cancellationToken);
 
-        if (IsConnected)
-            return true;
-
         try
         {
+            if (IsConnected)
+                return true;
+
             await CreateRetryPolicy().ExecuteAsync(async () => Connection = await _connectionFactory.CreateConnectionAsync(cancellationToken));
 
             if (IsConnected)
